@@ -11,7 +11,7 @@ dependencies = ["format"]
 [tasks.bindgen]
 description = "Generate WASM bindings"
 command = "wasm-bindgen"
-args = ["target/wasm32-unknown-unknown/release/experimenting_calling_async_js.wasm", "--target", "web", "--out-dir", "pkg"]
+args = ["target/wasm32-unknown-unknown/release/winit_and_web.wasm", "--target", "web", "--out-dir", "pkg"]
 dependencies = ["build_wasm_release"]
 
 [tasks.serve]
