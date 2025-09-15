@@ -1,0 +1,21 @@
+[tasks.format]
+install_crate = "rustfmt"
+command = "cargo"
+args = ["fmt", "--", "--emit=files"]
+
+[tasks.build_wasm_release]
+command = "cargo"
+args = ["build", "--release", "--target", "wasm32-unknown-unknown"]
+dependencies = ["format"]
+
+[tasks.bindgen]
+description = "Generate WASM bindings"
+command = "wasm-bindgen"
+args = ["target/wasm32-unknown-unknown/release/experimenting_calling_async_js.wasm", "--target", "web", "--out-dir", "pkg"]
+dependencies = ["build_wasm_release"]
+
+[tasks.serve]
+description = "serve the wasm version of the crate for local usage"
+command = "miniserve"
+args = [".", "--index", "index.html"]
+dependencies = ["bindgen"]
