@@ -14,7 +14,7 @@ log = "0.4"
 wgpu = { version = "26.0", features = ["webgl"]}
 pollster = "0.4"
 bytemuck = { version = "1.23.2", features = ["derive"] }
-
+cgmath = "0.18"
 
 [dependencies.image]
 version = "0.24"
