@@ -9,6 +9,8 @@ use winit::{
     window::Window,
 };
 
+mod texture;
+
 #[repr(C)]
 #[derive(Copy, Clone, Debug)]
 struct Vertex {
