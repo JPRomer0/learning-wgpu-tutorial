@@ -67,7 +67,7 @@ const VERTICES: &[Vertex] = &[
 const INDICES: &[u16] = &[0, 1, 4, 1, 2, 4, 2, 3, 4];
 
 use std::sync::Arc;
-pub struct GameState {
+pub struct State {
     window: Arc<Window>,
     surface: wgpu::Surface<'static>,
     device: wgpu::Device,
@@ -77,12 +77,11 @@ pub struct GameState {
     render_pipeline: wgpu::RenderPipeline,
     vertex_buffer: wgpu::Buffer,
     index_buffer: wgpu::Buffer,
-    num_vertices: u32,
     num_indices: u32,
     diffuse_bind_group: wgpu::BindGroup,
 }
 
-impl GameState {
+impl State {
     pub async fn new(window: Arc<Window>) -> anyhow::Result<Self> {
         let size = window.inner_size();
 
@@ -322,11 +321,9 @@ impl GameState {
         });
 
         let num_indices: u32 = INDICES.len().try_into().unwrap();
-        let num_vertices: u32 = VERTICES.len().try_into().unwrap();
 
         Ok(Self {
             diffuse_bind_group,
-            num_vertices,
             num_indices,
             render_pipeline,
             vertex_buffer,
@@ -420,12 +417,12 @@ impl GameState {
 
 pub struct App {
     #[cfg(target_arch = "wasm32")]
-    proxy: Option<winit::event_loop::EventLoopProxy<GameState>>,
-    state: Option<GameState>,
+    proxy: Option<winit::event_loop::EventLoopProxy<State>>,
+    state: Option<State>,
 }
 
 impl App {
-    pub fn new(#[cfg(target_arch = "wasm32")] event_loop: &EventLoop<GameState>) -> Self {
+    pub fn new(#[cfg(target_arch = "wasm32")] event_loop: &EventLoop<State>) -> Self {
         #[cfg(target_arch = "wasm32")]
         let proxy = Some(event_loop.create_proxy());
         Self {
@@ -436,7 +433,7 @@ impl App {
     }
 }
 
-impl ApplicationHandler<GameState> for App {
+impl ApplicationHandler<State> for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         #[allow(unused_mut)]
         let mut window_attributes = Window::default_attributes();
@@ -461,7 +458,7 @@ impl ApplicationHandler<GameState> for App {
         {
             // If we are not on web we can use pollster to
             // await the
-            self.state = Some(pollster::block_on(GameState::new(window)).unwrap());
+            self.state = Some(pollster::block_on(State::new(window)).unwrap());
         }
 
         #[cfg(target_arch = "wasm32")]
@@ -473,7 +470,7 @@ impl ApplicationHandler<GameState> for App {
                     assert!(
                         proxy
                             .send_event(
-                                GameState::new(window)
+                                State::new(window)
                                     .await
                                     .expect("Unable to create canvas!!!")
                             )
@@ -485,7 +482,7 @@ impl ApplicationHandler<GameState> for App {
     }
 
     #[allow(unused_mut)]
-    fn user_event(&mut self, _event_loop: &ActiveEventLoop, mut event: GameState) {
+    fn user_event(&mut self, _event_loop: &ActiveEventLoop, mut event: State) {
         // This is where proxy.send_event() ends up
         #[cfg(target_arch = "wasm32")]
         {
